@@ -32,7 +32,7 @@ public class OficinaTests
     {
         Assert.Same(_cliente, _oficina.BuscarCliente("52998224725"));
         Assert.Throws<DominioException>(() => _oficina.CadastrarCliente("Outro", _cliente.Cpf, "123", "outro@example.org"));
-        var outro = _oficina.CadastrarCliente("Outro", "11144477735", "123", "outro@example.org");
+        Cliente outro = _oficina.CadastrarCliente("Outro", "11144477735", "123", "outro@example.org");
         Assert.Throws<DominioException>(() => _oficina.CadastrarEquipamento(outro, "A", "B", " pc-01 ", "Desktop"));
         Assert.Empty(outro.Equipamentos);
     }
@@ -55,7 +55,7 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarFormatacao(80, "Linux", backup, gb);
-        Assert.Equal((decimal)esperado, _os.Itens.Single().CalcularValor());
+        Assert.Equal((decimal)esperado, Assert.Single(_os.Itens).CalcularValor());
     }
 
     [Theory]
@@ -66,7 +66,7 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarLimpeza(80, pasta);
-        Assert.Equal((decimal)esperado, _os.Itens.Single().CalcularValor());
+        Assert.Equal((decimal)esperado, Assert.Single(_os.Itens).CalcularValor());
     }
 
     [Theory]
@@ -77,7 +77,7 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarReparo(80, "Conector", 100, 10, nivel);
-        Assert.Equal((decimal)esperado, _os.Itens.Single().CalcularValor());
+        Assert.Equal((decimal)esperado, Assert.Single(_os.Itens).CalcularValor());
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarDiagnostico(2, 80, aprovado);
-        Assert.Equal((decimal)esperado, _os.Itens.Single().CalcularValor());
+        Assert.Equal((decimal)esperado, Assert.Single(_os.Itens).CalcularValor());
     }
 
     [Fact]
@@ -110,7 +110,8 @@ public class OficinaTests
         _os.IniciarAtendimento();
         _os.AdicionarLimpeza(80, TipoPastaTermica.Prata);
         _os.AdicionarDiagnostico(2, 80, true);
-        foreach (var item in _os.Itens) _os.ConcluirServico(item.Id);
+        _os.ConcluirServico(1);
+        _os.ConcluirServico(2);
         _os.DefinirDesconto(10);
         _os.FinalizarOS();
         Assert.Equal(StatusOS.Concluida, _os.Status);
@@ -122,7 +123,7 @@ public class OficinaTests
         Assert.Throws<DominioException>(() => _os.DefinirDesconto(100));
         Assert.Throws<DominioException>(() => _os.RemoverServico(1));
         Assert.Throws<DominioException>(() => _os.AdicionarLimpeza(10, TipoPastaTermica.Comum));
-        var retorno = _oficina.AbrirOS(_pc, _oficina.Tecnicos[1], "Falha na bateria");
+        OrdemDeServico retorno = _oficina.AbrirOS(_pc, _oficina.Tecnicos[1], "Falha na bateria");
         Assert.NotEqual(_os.Numero, retorno.Numero);
         Assert.Same(_pc, retorno.Computador);
         Assert.Equal("Falha na bateria", retorno.DefeitoRelatado);
@@ -137,7 +138,7 @@ public class OficinaTests
         _os.AdicionarDiagnostico(1, 100, false);
         _os.ConcluirServico(1);
         _os.FinalizarOS();
-        var recibo = _os.GerarRecibo();
+        string recibo = _os.GerarRecibo();
         _os.Tecnico.AlterarEspecialidade("Outra área");
         Assert.Equal(recibo, _os.GerarRecibo());
     }
@@ -147,11 +148,11 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarDiagnostico(1, 100, false);
-        int id = _os.Itens.Single().Id;
+        int id = Assert.Single(_os.Itens).Id;
         _os.RemoverServico(id);
         _os.AdicionarDiagnostico(1, 50, false);
         Assert.Throws<DominioException>(() => _os.ConcluirServico(id));
-        Assert.False(_os.Itens.Single().Concluido);
+        Assert.False(Assert.Single(_os.Itens).Concluido);
     }
 
     [Fact]
@@ -165,6 +166,30 @@ public class OficinaTests
         Assert.Throws<DominioException>(() => _os.DefinirDesconto(101));
         Assert.Empty(_os.Itens);
         Assert.Equal(0m, _os.DescontoPercentual);
+    }
+
+    [Fact]
+    public void InclusaoRejeitadaPreservaOProximoIdentificador()
+    {
+        _os.IniciarAtendimento();
+        Assert.Throws<DominioException>(() => _os.AdicionarLimpeza(-1, TipoPastaTermica.Comum));
+
+        _os.AdicionarLimpeza(80, TipoPastaTermica.Prata);
+
+        Assert.Equal(1, Assert.Single(_os.Itens).Id);
+    }
+
+    [Theory]
+    [InlineData(0, 105)]
+    [InlineData(100, 0)]
+    public void AceitaOsLimitesDeDesconto(int percentual, int totalEsperado)
+    {
+        _os.IniciarAtendimento();
+        _os.AdicionarLimpeza(80, TipoPastaTermica.Prata);
+
+        _os.DefinirDesconto(percentual);
+
+        Assert.Equal((decimal)totalEsperado, _os.CalcularValorTotal());
     }
 
     [Fact]
