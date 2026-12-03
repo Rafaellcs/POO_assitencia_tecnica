@@ -81,24 +81,44 @@ public class OficinaTests
     }
 
     [Theory]
-    [InlineData(false, 160)]
-    [InlineData(true, 80)]
-    public void DiagnosticoAplicaReducaoQuandoAprovado(bool aprovado, int esperado)
+    [InlineData(1, 120, 120)]
+    [InlineData(2, 80, 160)]
+    public void DiagnosticoCobraHorasVezesTaxa(int horas, int taxa, int esperado)
     {
         _os.IniciarAtendimento();
-        _os.AdicionarDiagnostico(2, 80, aprovado);
+        _os.AdicionarDiagnostico(horas, taxa);
         Assert.Equal((decimal)esperado, Assert.Single(_os.Itens).CalcularValor());
+    }
+
+    [Theory]
+    [InlineData(0, 60)]
+    [InlineData(1, 30)]
+    public void SemDefeitoCobraSomenteTempoDaEspecialidade(int tecnico, int esperado)
+    {
+        var ordem = _oficina.AbrirOS(_pc, _oficina.Tecnicos[tecnico], "Falha intermitente");
+        ordem.IniciarAtendimento();
+        Assert.Throws<DominioException>(() => ordem.FinalizarSemDefeitoEncontrado(0));
+        ordem.AdicionarDiagnostico(1, 120);
+        ordem.DefinirDesconto(10);
+        ordem.FinalizarSemDefeitoEncontrado(1.5m);
+        Assert.Equal(StatusOS.Concluida, ordem.Status);
+        Assert.Equal((decimal)esperado, ordem.CalcularValorTotal());
+        string recibo = ordem.GerarRecibo();
+        Assert.Contains("Problema relatado não encontrado", recibo);
+        ordem.Tecnico.AlterarEspecialidade("Outra");
+        Assert.Equal(recibo, ordem.GerarRecibo());
+        Assert.Throws<DominioException>(() => ordem.FinalizarSemDefeitoEncontrado(2));
     }
 
     [Fact]
     public void AtendimentoBloqueiaFechamentoVazioOuPendente()
     {
         Assert.Throws<DominioException>(_os.FinalizarOS);
-        Assert.Throws<DominioException>(() => _os.AdicionarDiagnostico(1, 80, false));
+        Assert.Throws<DominioException>(() => _os.AdicionarDiagnostico(1, 80));
         _os.IniciarAtendimento();
         Assert.Throws<DominioException>(_os.IniciarAtendimento);
         Assert.Throws<DominioException>(_os.FinalizarOS);
-        _os.AdicionarDiagnostico(1, 80, false);
+        _os.AdicionarDiagnostico(1, 80);
         Assert.Throws<DominioException>(_os.FinalizarOS);
         Assert.Throws<DominioException>(() => _os.GerarRecibo());
         Assert.Null(_os.Conclusao);
@@ -109,14 +129,14 @@ public class OficinaTests
     {
         _os.IniciarAtendimento();
         _os.AdicionarLimpeza(80, TipoPastaTermica.Prata);
-        _os.AdicionarDiagnostico(2, 80, true);
+        _os.AdicionarDiagnostico(2, 80);
         _os.ConcluirServico(1);
         _os.ConcluirServico(2);
         _os.DefinirDesconto(10);
         _os.FinalizarOS();
         Assert.Equal(StatusOS.Concluida, _os.Status);
         Assert.NotNull(_os.Conclusao);
-        Assert.Equal(166.50m, _os.CalcularValorTotal());
+        Assert.Equal(238.50m, _os.CalcularValorTotal());
         string recibo = _os.GerarRecibo();
         Assert.Contains("Tela escura", recibo);
         Assert.Contains(_os.CalcularValorTotal().ToString("C"), recibo);
@@ -135,7 +155,7 @@ public class OficinaTests
     public void ReciboPreservaIdentificacaoDoTecnicoQuandoEspecialidadeMuda()
     {
         _os.IniciarAtendimento();
-        _os.AdicionarDiagnostico(1, 100, false);
+        _os.AdicionarDiagnostico(1, 100);
         _os.ConcluirServico(1);
         _os.FinalizarOS();
         string recibo = _os.GerarRecibo();
@@ -147,10 +167,10 @@ public class OficinaTests
     public void ItemRemovidoNaoPodeSerRecuperadoPeloProximoLancamento()
     {
         _os.IniciarAtendimento();
-        _os.AdicionarDiagnostico(1, 100, false);
+        _os.AdicionarDiagnostico(1, 100);
         int id = Assert.Single(_os.Itens).Id;
         _os.RemoverServico(id);
-        _os.AdicionarDiagnostico(1, 50, false);
+        _os.AdicionarDiagnostico(1, 50);
         Assert.Throws<DominioException>(() => _os.ConcluirServico(id));
         Assert.False(Assert.Single(_os.Itens).Concluido);
     }
@@ -161,7 +181,7 @@ public class OficinaTests
         _os.IniciarAtendimento();
         Assert.Throws<DominioException>(() => _os.AdicionarReparo(80, "Peça", -1, 0, NivelComplexidadeSolda.Baixa));
         Assert.Throws<DominioException>(() => _os.AdicionarLimpeza(-1, TipoPastaTermica.Comum));
-        Assert.Throws<DominioException>(() => _os.AdicionarDiagnostico(-1, 80, false));
+        Assert.Throws<DominioException>(() => _os.AdicionarDiagnostico(-1, 80));
         Assert.Throws<DominioException>(() => _os.AdicionarFormatacao(10, " ", true, 5));
         Assert.Throws<DominioException>(() => _os.DefinirDesconto(101));
         Assert.Empty(_os.Itens);

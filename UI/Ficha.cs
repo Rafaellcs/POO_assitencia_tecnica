@@ -12,6 +12,9 @@ internal sealed class Ficha : Tela
     private readonly Label _resumo = new() { AutoSize = true };
     private readonly Label _total = new() { AutoSize = true };
     private readonly NumericUpDown _desconto = Numero(0, 100);
+    private readonly CheckBox _semDefeito = new() { Text = "Problema relatado não encontrado", AutoSize = true };
+    private readonly NumericUpDown _horas = Numero();
+    private readonly Label _rotuloHoras = new() { Text = "Tempo trabalhado (horas)", AutoSize = true };
     private readonly Button _iniciar, _adicionar, _concluir, _remover, _finalizar, _recibo;
 
     internal static string NomeStatus(StatusOS status)
@@ -44,6 +47,14 @@ internal sealed class Ficha : Tela
         Campo("Desconto (%)", _desconto);
         _desconto.Value = os.DescontoPercentual;
         _desconto.ValueChanged += (_, _) => { _os.DefinirDesconto(_desconto.Value); AtualizarTotal(); };
+        Linha(_semDefeito);
+        Linha(_rotuloHoras);
+        _horas.AccessibleName = _rotuloHoras.Text;
+        Linha(_horas);
+        _horas.Value = os.HorasSemDefeito;
+        _semDefeito.Checked = os.HorasSemDefeito > 0;
+        _semDefeito.CheckedChanged += (_, _) => AtualizarCobranca();
+        _horas.ValueChanged += (_, _) => AtualizarTotal();
         Linha(_total);
         Acoes(_finalizar, _recibo);
         Atualizar();
@@ -72,11 +83,34 @@ internal sealed class Ficha : Tela
 
     private void FinalizarOS()
     {
-        _os.FinalizarOS();
+        if (_semDefeito.Checked) _os.FinalizarSemDefeitoEncontrado(_horas.Value);
+        else _os.FinalizarOS();
         Atualizar();
     }
 
-    private void AtualizarTotal() => _total.Text = $"Subtotal: {_os.Subtotal:C}     Total: {_os.CalcularValorTotal():C}";
+    private void AtualizarCobranca()
+    {
+        bool emAndamento = _os.Status == StatusOS.EmAndamento;
+        _semDefeito.Enabled = emAndamento;
+        _semDefeito.Visible = emAndamento || _os.HorasSemDefeito > 0;
+        _rotuloHoras.Visible = _horas.Visible = _semDefeito.Checked;
+        _horas.Enabled = emAndamento;
+        _desconto.Enabled = emAndamento && !_semDefeito.Checked;
+        AtualizarTotal();
+    }
+
+    private void AtualizarTotal()
+    {
+        if (_semDefeito.Checked)
+        {
+            decimal tarifa = _os.TarifaAplicada;
+            if (_os.Status == StatusOS.EmAndamento) tarifa = _os.TarifaPorHoraSemDefeito();
+            decimal total = Validacao.Moeda(_horas.Value * tarifa);
+            _total.Text = $"Somente tempo trabalhado: {_horas.Value:0.##} h × {tarifa:C}/h = {total:C}";
+            return;
+        }
+        _total.Text = $"Subtotal: {_os.Subtotal:C}     Total: {_os.CalcularValorTotal():C}";
+    }
 
     private void Atualizar()
     {
@@ -87,8 +121,7 @@ internal sealed class Ficha : Tela
         bool emAndamento = _os.Status == StatusOS.EmAndamento;
         _iniciar.Visible = _os.Status == StatusOS.Aberta;
         _adicionar.Visible = _concluir.Visible = _remover.Visible = _finalizar.Visible = emAndamento;
-        _desconto.Enabled = emAndamento;
         _recibo.Visible = _os.Status == StatusOS.Concluida;
-        AtualizarTotal();
+        AtualizarCobranca();
     }
 }

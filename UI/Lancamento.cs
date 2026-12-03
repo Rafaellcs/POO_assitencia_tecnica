@@ -10,9 +10,8 @@ internal sealed class Lancamento : Tela
     private readonly NumericUpDown _mao = Numero(80), _volume = Numero(), _peca = Numero(),
         _garantia = Numero(0, 100), _horas = Numero(1), _taxa = Numero(80);
     private readonly TextBox _sistema = new(), _componente = new();
-    private readonly CheckBox _backup = new() { Text = "Realizar backup", AutoSize = true },
-        _aprovado = new() { Text = "Orçamento aprovado", AutoSize = true };
-    private readonly Label _maoRotulo, _sistemaRotulo, _backupRotulo, _volumeRotulo, _pastaRotulo, _componenteRotulo, _pecaRotulo, _garantiaRotulo, _soldaRotulo, _horasRotulo, _taxaRotulo, _aprovadoRotulo;
+    private readonly CheckBox _backup = new() { Text = "Realizar backup", AutoSize = true };
+    private readonly Label _maoRotulo, _sistemaRotulo, _backupRotulo, _volumeRotulo, _pastaRotulo, _componenteRotulo, _pecaRotulo, _garantiaRotulo, _soldaRotulo, _horasRotulo, _taxaRotulo;
 
     public Lancamento(OrdemDeServico os) : base("Lançar serviço", 520, 570)
     {
@@ -32,7 +31,6 @@ internal sealed class Lancamento : Tela
         _soldaRotulo = Opcao("Complexidade da solda", _solda);
         _horasRotulo = Opcao("Horas de bancada", _horas);
         _taxaRotulo = Opcao("Taxa por hora (R$)", _taxa);
-        _aprovadoRotulo = Opcao("Orçamento", _aprovado);
         _tipo.SelectedIndexChanged += (_, _) => ExibirCampos();
         _backup.CheckedChanged += (_, _) => ExibirCampos();
         Acoes(Botao("Adicionar à OS", Salvar));
@@ -62,7 +60,6 @@ internal sealed class Lancamento : Tela
         Exibir(_soldaRotulo, _solda, _tipo.SelectedIndex == 2);
         Exibir(_horasRotulo, _horas, _tipo.SelectedIndex == 3);
         Exibir(_taxaRotulo, _taxa, _tipo.SelectedIndex == 3);
-        Exibir(_aprovadoRotulo, _aprovado, _tipo.SelectedIndex == 3);
         Campos.ResumeLayout(true);
     }
 
@@ -79,7 +76,7 @@ internal sealed class Lancamento : Tela
             case 0: _os.AdicionarFormatacao(_mao.Value, _sistema.Text, _backup.Checked, _backup.Checked ? _volume.Value : 0); break;
             case 1: _os.AdicionarLimpeza(_mao.Value, Escolhido<TipoPastaTermica>(_pasta, "a pasta")); break;
             case 2: _os.AdicionarReparo(_mao.Value, _componente.Text, _peca.Value, _garantia.Value, Escolhido<NivelComplexidadeSolda>(_solda, "a solda")); break;
-            case 3: _os.AdicionarDiagnostico(_horas.Value, _taxa.Value, _aprovado.Checked); break;
+            case 3: _os.AdicionarDiagnostico(_horas.Value, _taxa.Value); break;
         }
         DialogResult = DialogResult.OK;
     }

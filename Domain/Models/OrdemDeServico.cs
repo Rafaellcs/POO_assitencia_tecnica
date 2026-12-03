@@ -63,10 +63,10 @@ public sealed class OrdemDeServico
         _proximoItem++;
     }
 
-    public void AdicionarDiagnostico(decimal horas, decimal taxa, bool aprovado)
+    public void AdicionarDiagnostico(decimal horas, decimal taxa)
     {
         ExigirAtendimento();
-        DiagnosticoAvancado item = new DiagnosticoAvancado(_proximoItem, horas, taxa, aprovado);
+        DiagnosticoAvancado item = new DiagnosticoAvancado(_proximoItem, horas, taxa);
         _itens.Add(item);
         _proximoItem++;
     }
@@ -90,10 +90,32 @@ public sealed class OrdemDeServico
         DescontoPercentual = Validacao.Percentual(percentual);
     }
 
+    public decimal HorasSemDefeito { get; private set; }
+    public decimal TarifaAplicada { get; private set; }
+
+    public decimal TarifaPorHoraSemDefeito()
+    {
+        if (string.Equals(Tecnico.Especialidade, "Software", StringComparison.OrdinalIgnoreCase)) return 20m;
+        if (string.Equals(Tecnico.Especialidade, "Hardware", StringComparison.OrdinalIgnoreCase)) return 40m;
+        throw new DominioException("A especialidade do técnico não possui tarifa cadastrada.");
+    }
+
+    public void FinalizarSemDefeitoEncontrado(decimal horas)
+    {
+        ExigirAtendimento();
+        if (horas <= 0) throw new DominioException("Informe o tempo trabalhado em horas.");
+        decimal tarifa = TarifaPorHoraSemDefeito();
+        TarifaAplicada = tarifa;
+        HorasSemDefeito = horas;
+        DescontoPercentual = 0;
+        RegistrarConclusao();
+    }
+
     public decimal Subtotal
     {
         get
         {
+            if (HorasSemDefeito > 0) return Validacao.Moeda(HorasSemDefeito * TarifaAplicada);
             decimal total = 0;
             foreach (Servico item in _itens)
             {
@@ -120,6 +142,11 @@ public sealed class OrdemDeServico
         ExigirAtendimento();
         if (!TodosOsItensConcluidos())
             throw new DominioException("Inclua pelo menos um serviço e conclua todos os itens antes de finalizar.");
+        RegistrarConclusao();
+    }
+
+    private void RegistrarConclusao()
+    {
         Conclusao = DateTime.Now;
         Status = StatusOS.Concluida;
     }
@@ -135,7 +162,12 @@ public sealed class OrdemDeServico
         texto.AppendLine($"Técnico: {Tecnico.Nome} · {Tecnico.Matricula}");
         texto.AppendLine($"Defeito relatado: {DefeitoRelatado}");
         texto.AppendLine();
-        foreach (Servico item in _itens) texto.AppendLine($"{item.Id}. {item.Descricao} — {item.CalcularValor():C}");
+        if (HorasSemDefeito > 0)
+        {
+            texto.AppendLine("Problema relatado não encontrado");
+            texto.AppendLine($"Tempo trabalhado: {HorasSemDefeito:0.##} h × {TarifaAplicada:C}/h");
+        }
+        else foreach (Servico item in _itens) texto.AppendLine($"{item.Id}. {item.Descricao} — {item.CalcularValor():C}");
         texto.AppendLine($"Subtotal: {Subtotal:C}");
         texto.AppendLine($"Desconto ({DescontoPercentual:0.##}%): {ValorDesconto:C}");
         texto.Append($"Total: {CalcularValorTotal():C}");
