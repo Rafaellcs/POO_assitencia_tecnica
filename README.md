@@ -73,9 +73,9 @@ Um cliente pode ter vários computadores. Cada OS referencia um equipamento e um
 
 A classe abstrata `Servico` exige `CalcularValor()`. As quatro subclasses implementam suas próprias fórmulas. A OS soma o resultado de cada chamada e aplica o desconto ao subtotal. O total usa polimorfismo, e as regras de preço ficam reunidas no domínio.
 
-## Equipe
+## Divisão de tarefas
 
-- Rafael Lucas
-- Jean Lucas
+- **Rafael Lucas Mota Oliveira** — Responsável pela concepção e por todo o código do sistema, incluindo as regras de negócio, a interface e os testes automatizados.
+- **Jean Lucas Pereira de Assis** — Elaborou os slides de apresentação do projeto.
 
 A apresentação reúne o contexto da oficina, a modelagem, os quatro pilares de POO e o roteiro de demonstração. [Baixar os slides](docs/Apresentacao.pptx)
