@@ -10,8 +10,15 @@ public sealed class Oficina
     public IReadOnlyList<Cliente> Clientes => _clientes.AsReadOnly();
     public IReadOnlyList<OrdemDeServico> Ordens => _ordens.AsReadOnly();
     public IReadOnlyList<Tecnico> Tecnicos { get; } = Array.AsReadOnly<Tecnico>([
-        new("T01", "Ana", "Software"), new("T02", "Bruno", "Hardware")
+        new("T01", "Kaio Jorge", "Hardware"), new("T02", "Lyanco", "Software")
     ]);
+
+    public Oficina()
+    {
+        Cliente cliente = CadastrarCliente("Wilton Pereira Sampaio", "037.410.862-58",
+            "(00) 00000-0000", "cliente.demo@example.org");
+        CadastrarEquipamento(cliente, "ASUS", "TUF Gaming", "DEMO-TUF-01", "Notebook");
+    }
 
     public Cliente? BuscarCliente(string cpf)
     {
