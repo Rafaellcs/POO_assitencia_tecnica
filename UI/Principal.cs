@@ -16,8 +16,11 @@ internal sealed class Principal : Tela
     public Principal() : base("Assistência técnica · Ordens de serviço", 850, 450)
     {
         StartPosition = FormStartPosition.CenterScreen;
-        foreach (var (nome, largura) in new[] { ("OS", 55), ("Cliente", 180), ("Equipamento", 210), ("Técnico", 130), ("Status", 130) })
-            _ordens.Columns.Add(nome, largura);
+        _ordens.Columns.Add("OS", 55);
+        _ordens.Columns.Add("Cliente", 180);
+        _ordens.Columns.Add("Equipamento", 210);
+        _ordens.Columns.Add("Técnico", 130);
+        _ordens.Columns.Add("Status", 130);
         Linha(_ordens);
         var abrir = Botao("Abrir ficha", () =>
         {
@@ -37,7 +40,7 @@ internal sealed class Principal : Tela
         using var ficha = new Ficha(ordem);
         ficha.ShowDialog(this);
         _ordens.Items.Clear();
-        foreach (var os in _oficina.Ordens)
+        foreach (OrdemDeServico os in _oficina.Ordens)
         {
             var item = new ListViewItem(new[] { os.Numero.ToString(), os.Computador.Proprietario.Nome,
                 os.Computador.ToString(), os.Tecnico.Nome, Ficha.NomeStatus(os.Status) }) { Tag = os };

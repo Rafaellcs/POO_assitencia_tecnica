@@ -14,28 +14,31 @@ internal sealed class Ficha : Tela
     private readonly NumericUpDown _desconto = Numero(0, 100);
     private readonly Button _iniciar, _adicionar, _concluir, _remover, _finalizar, _recibo;
 
-    internal static string NomeStatus(StatusOS status) => status switch
+    internal static string NomeStatus(StatusOS status)
     {
-        StatusOS.EmAndamento => "Em andamento",
-        StatusOS.Concluida => "Concluída",
-        _ => "Aberta"
-    };
+        switch (status)
+        {
+            case StatusOS.EmAndamento: return "Em andamento";
+            case StatusOS.Concluida: return "Concluída";
+            default: return "Aberta";
+        }
+    }
 
     public Ficha(OrdemDeServico os) : base($"Ficha da OS {os.Numero}", 730, 590)
     {
         _os = os;
         Linha(_resumo);
         Campo("Serviços da visita", _itens);
-        _iniciar = Botao("Iniciar atendimento", () => Alterar(_os.IniciarAtendimento));
+        _iniciar = Botao("Iniciar atendimento", IniciarAtendimento);
         _adicionar = Botao("Lançar serviço", () =>
         {
             using var janela = new Lancamento(_os);
             janela.ShowDialog(this);
             Atualizar();
         });
-        _concluir = Botao("Concluir item", () => Alterar(() => _os.ConcluirServico(ItemSelecionado())));
-        _remover = Botao("Remover item", () => Alterar(() => _os.RemoverServico(ItemSelecionado())));
-        _finalizar = Botao("Finalizar OS", () => Alterar(_os.FinalizarOS));
+        _concluir = Botao("Concluir item", ConcluirItem);
+        _remover = Botao("Remover item", RemoverItem);
+        _finalizar = Botao("Finalizar OS", FinalizarOS);
         _recibo = Botao("Consultar recibo", () => MessageBox.Show(this, _os.GerarRecibo(), "Recibo"));
         Acoes(_iniciar, _adicionar, _concluir, _remover);
         Campo("Desconto (%)", _desconto);
@@ -49,9 +52,27 @@ internal sealed class Ficha : Tela
     private int ItemSelecionado() => (_itens.SelectedItem as Servico)?.Id
         ?? throw new DominioException("Selecione um serviço da lista.");
 
-    private void Alterar(Action acao)
+    private void IniciarAtendimento()
     {
-        acao();
+        _os.IniciarAtendimento();
+        Atualizar();
+    }
+
+    private void ConcluirItem()
+    {
+        _os.ConcluirServico(ItemSelecionado());
+        Atualizar();
+    }
+
+    private void RemoverItem()
+    {
+        _os.RemoverServico(ItemSelecionado());
+        Atualizar();
+    }
+
+    private void FinalizarOS()
+    {
+        _os.FinalizarOS();
         Atualizar();
     }
 

@@ -12,7 +12,7 @@ internal sealed class Lancamento : Tela
     private readonly TextBox _sistema = new(), _componente = new();
     private readonly CheckBox _backup = new() { Text = "Realizar backup", AutoSize = true },
         _aprovado = new() { Text = "Orçamento aprovado", AutoSize = true };
-    private readonly List<(Control Rotulo, Control Controle, Func<bool> Exibir)> _opcoes = [];
+    private readonly Label _maoRotulo, _sistemaRotulo, _backupRotulo, _volumeRotulo, _pastaRotulo, _componenteRotulo, _pecaRotulo, _garantiaRotulo, _soldaRotulo, _horasRotulo, _taxaRotulo, _aprovadoRotulo;
 
     public Lancamento(OrdemDeServico os) : base("Lançar serviço", 520, 570)
     {
@@ -21,38 +21,55 @@ internal sealed class Lancamento : Tela
         Preencher(_tipo, new[] { "Formatação", "Limpeza", "Reparo de hardware", "Diagnóstico avançado" });
         Preencher(_pasta, Enum.GetValues<TipoPastaTermica>());
         Preencher(_solda, Enum.GetValues<NivelComplexidadeSolda>());
-        Opcao("Mão de obra (R$)", _mao, () => _tipo.SelectedIndex != 3);
-        Opcao("Sistema operacional", _sistema, () => _tipo.SelectedIndex == 0);
-        Opcao("Arquivos", _backup, () => _tipo.SelectedIndex == 0);
-        Opcao("Volume do backup (GB)", _volume, () => _tipo.SelectedIndex == 0 && _backup.Checked);
-        Opcao("Pasta térmica", _pasta, () => _tipo.SelectedIndex == 1);
-        Opcao("Componente", _componente, () => _tipo.SelectedIndex == 2);
-        Opcao("Custo da peça (R$)", _peca, () => _tipo.SelectedIndex == 2);
-        Opcao("Garantia sobre a peça (%)", _garantia, () => _tipo.SelectedIndex == 2);
-        Opcao("Complexidade da solda", _solda, () => _tipo.SelectedIndex == 2);
-        Opcao("Horas de bancada", _horas, () => _tipo.SelectedIndex == 3);
-        Opcao("Taxa por hora (R$)", _taxa, () => _tipo.SelectedIndex == 3);
-        Opcao("Orçamento", _aprovado, () => _tipo.SelectedIndex == 3);
+        _maoRotulo = Opcao("Mão de obra (R$)", _mao);
+        _sistemaRotulo = Opcao("Sistema operacional", _sistema);
+        _backupRotulo = Opcao("Arquivos", _backup);
+        _volumeRotulo = Opcao("Volume do backup (GB)", _volume);
+        _pastaRotulo = Opcao("Pasta térmica", _pasta);
+        _componenteRotulo = Opcao("Componente", _componente);
+        _pecaRotulo = Opcao("Custo da peça (R$)", _peca);
+        _garantiaRotulo = Opcao("Garantia sobre a peça (%)", _garantia);
+        _soldaRotulo = Opcao("Complexidade da solda", _solda);
+        _horasRotulo = Opcao("Horas de bancada", _horas);
+        _taxaRotulo = Opcao("Taxa por hora (R$)", _taxa);
+        _aprovadoRotulo = Opcao("Orçamento", _aprovado);
         _tipo.SelectedIndexChanged += (_, _) => ExibirCampos();
         _backup.CheckedChanged += (_, _) => ExibirCampos();
         Acoes(Botao("Adicionar à OS", Salvar));
         ExibirCampos();
     }
 
-    private void Opcao(string titulo, Control controle, Func<bool> exibir)
+    private Label Opcao(string titulo, Control controle)
     {
         var rotulo = new Label { Text = titulo, AutoSize = true };
         controle.AccessibleName = titulo;
         Linha(rotulo);
         Linha(controle);
-        _opcoes.Add((rotulo, controle, exibir));
+        return rotulo;
     }
 
     private void ExibirCampos()
     {
         Campos.SuspendLayout();
-        foreach (var opcao in _opcoes) opcao.Rotulo.Visible = opcao.Controle.Visible = opcao.Exibir();
+        Exibir(_maoRotulo, _mao, _tipo.SelectedIndex != 3);
+        Exibir(_sistemaRotulo, _sistema, _tipo.SelectedIndex == 0);
+        Exibir(_backupRotulo, _backup, _tipo.SelectedIndex == 0);
+        Exibir(_volumeRotulo, _volume, _tipo.SelectedIndex == 0 && _backup.Checked);
+        Exibir(_pastaRotulo, _pasta, _tipo.SelectedIndex == 1);
+        Exibir(_componenteRotulo, _componente, _tipo.SelectedIndex == 2);
+        Exibir(_pecaRotulo, _peca, _tipo.SelectedIndex == 2);
+        Exibir(_garantiaRotulo, _garantia, _tipo.SelectedIndex == 2);
+        Exibir(_soldaRotulo, _solda, _tipo.SelectedIndex == 2);
+        Exibir(_horasRotulo, _horas, _tipo.SelectedIndex == 3);
+        Exibir(_taxaRotulo, _taxa, _tipo.SelectedIndex == 3);
+        Exibir(_aprovadoRotulo, _aprovado, _tipo.SelectedIndex == 3);
         Campos.ResumeLayout(true);
+    }
+
+    private static void Exibir(Label rotulo, Control controle, bool visivel)
+    {
+        rotulo.Visible = visivel;
+        controle.Visible = visivel;
     }
 
     private void Salvar()
