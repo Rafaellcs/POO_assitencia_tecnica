@@ -43,7 +43,7 @@ A primeira janela é **Ordens de serviço**. A lista começa vazia. O sistema j�
 | Reparo de hardware | Mão de obra, componente, custo da peça, garantia em % e nível de solda | Mão de obra × fator da solda + peça + garantia sobre o custo da peça. Os fatores são 1 para baixa, 1,5 para média e 2 para alta. |
 | Diagnóstico avançado | Horas de bancada, taxa por hora e aprovação do orçamento | Horas × taxa por hora. Com o orçamento aprovado, o diagnóstico custa metade desse valor. |
 
-**Exemplo .** Lance uma limpeza com R$ 80,00 de mão de obra e pasta prata. O item custa R$ 105,00. Adicione um diagnóstico de 2 horas a R$ 80,00/h e marque **Orçamento aprovado**. Esse item custa R$ 80,00. O subtotal é R$ 185,00. Com desconto de 10%, o recibo deve mostrar **R$ 166,50**.
+**Exemplo de atendimento.** Lance uma limpeza com R$ 80,00 de mão de obra e pasta prata. O item custa R$ 105,00. Adicione um diagnóstico de 2 horas a R$ 80,00/h e marque **Orçamento aprovado**. Esse item custa R$ 80,00. O subtotal é R$ 185,00. Com desconto de 10%, o recibo deve mostrar **R$ 166,50**.
 
 ## Testes
 
@@ -71,12 +71,9 @@ Um cliente pode ter vários computadores. Cada OS referencia um equipamento e um
 
 A classe abstrata `Servico` exige `CalcularValor()`. As quatro subclasses implementam suas próprias fórmulas. A OS soma o resultado de cada chamada e aplica o desconto ao subtotal. O total usa polimorfismo, e as regras de preço ficam reunidas no domínio.
 
-## Equipe e divisão dos cards
+## Equipe
 
-| Responsável no quadro | Cards |
-| --- | --- |
-| Rafael Lucas Mota Oliveira | #1 Setup, #2 Serviço, #3 Serviços de bancada, #4 Ordem de serviço e #5 Integração e interface. |
-| Jean Lucas Pereira de Assis | #6 Cliente e computador e #7 Slides, parte 1. |
-| Kayky Miranda Gusmao Guimarães | #8 Técnico e formatação e #9 Slides, parte 2. |
+- Rafael Lucas
+- Jean Lucas
 
 A apresentação reúne o contexto da oficina, a modelagem, os quatro pilares de POO e o roteiro de demonstração. [Baixar os slides](docs/Apresentacao.pptx)
