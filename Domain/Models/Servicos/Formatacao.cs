@@ -22,6 +22,8 @@ public sealed class Formatacao : Servico
     {
         if (!RealizarBackup) return Validacao.Moeda(MaoDeObra);
         decimal excedente = Math.Max(0, VolumeGB - LimiteInclusoGB);
-        return Validacao.Moeda(MaoDeObra + TaxaBackup + Math.Ceiling(excedente / TamanhoLoteGB) * TarifaLote);
+        decimal lotesAdicionais = Math.Ceiling(excedente / TamanhoLoteGB);
+        decimal custoBackup = lotesAdicionais * TarifaLote;
+        return Validacao.Moeda(MaoDeObra + TaxaBackup + custoBackup);
     }
 }

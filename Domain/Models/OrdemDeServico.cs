@@ -7,7 +7,7 @@ namespace AssistenciaTecnica.Domain.Models;
 
 public sealed class OrdemDeServico
 {
-    private readonly List<Servico> _itens = [];
+    private readonly List<Servico> _itens = new List<Servico>();
     private int _proximoItem = 1;
     public int Numero { get; }
     public Computador Computador { get; }
@@ -23,7 +23,7 @@ public sealed class OrdemDeServico
     {
         Numero = Validacao.Id(numero);
         Computador = computador ?? throw new DominioException("Selecione o equipamento.");
-        if (tecnico is not { Ativo: true }) throw new DominioException("Selecione um técnico ativo.");
+        if (tecnico == null || !tecnico.Ativo) throw new DominioException("Selecione um técnico ativo.");
         Tecnico = tecnico;
         DefeitoRelatado = Validacao.Texto(defeito, "o defeito desta visita");
     }
@@ -39,29 +39,46 @@ public sealed class OrdemDeServico
         if (Status != StatusOS.EmAndamento) throw new DominioException("A OS precisa estar em andamento.");
     }
 
-    private void Adicionar(Func<int, Servico> criar)
+    public void AdicionarFormatacao(decimal baseServico, string sistema, bool backup, decimal volumeGB)
     {
         ExigirAtendimento();
-        _itens.Add(criar(_proximoItem));
+        Formatacao item = new Formatacao(_proximoItem, baseServico, sistema, backup, volumeGB);
+        _itens.Add(item);
         _proximoItem++;
     }
 
-    public void AdicionarFormatacao(decimal baseServico, string sistema, bool backup, decimal volumeGB) =>
-        Adicionar(id => new Formatacao(id, baseServico, sistema, backup, volumeGB));
+    public void AdicionarLimpeza(decimal baseServico, TipoPastaTermica pasta)
+    {
+        ExigirAtendimento();
+        Limpeza item = new Limpeza(_proximoItem, baseServico, pasta);
+        _itens.Add(item);
+        _proximoItem++;
+    }
 
-    public void AdicionarLimpeza(decimal baseServico, TipoPastaTermica pasta) =>
-        Adicionar(id => new Limpeza(id, baseServico, pasta));
+    public void AdicionarReparo(decimal baseServico, string componente, decimal custo, decimal garantia, NivelComplexidadeSolda nivel)
+    {
+        ExigirAtendimento();
+        ReparoHardware item = new ReparoHardware(_proximoItem, baseServico, componente, custo, garantia, nivel);
+        _itens.Add(item);
+        _proximoItem++;
+    }
 
-    public void AdicionarReparo(decimal baseServico, string componente, decimal custo, decimal garantia, NivelComplexidadeSolda nivel) =>
-        Adicionar(id => new ReparoHardware(id, baseServico, componente, custo, garantia, nivel));
-
-    public void AdicionarDiagnostico(decimal horas, decimal taxa, bool aprovado) =>
-        Adicionar(id => new DiagnosticoAvancado(id, horas, taxa, aprovado));
+    public void AdicionarDiagnostico(decimal horas, decimal taxa, bool aprovado)
+    {
+        ExigirAtendimento();
+        DiagnosticoAvancado item = new DiagnosticoAvancado(_proximoItem, horas, taxa, aprovado);
+        _itens.Add(item);
+        _proximoItem++;
+    }
 
     private Servico LocalizarItem(int id)
     {
         ExigirAtendimento();
-        return _itens.Find(item => item.Id == id) ?? throw new DominioException("Selecione um serviço da ficha.");
+        foreach (Servico item in _itens)
+        {
+            if (item.Id == id) return item;
+        }
+        throw new DominioException("Selecione um serviço da ficha.");
     }
 
     public void RemoverServico(int id) => _itens.Remove(LocalizarItem(id));
@@ -73,14 +90,35 @@ public sealed class OrdemDeServico
         DescontoPercentual = Validacao.Percentual(percentual);
     }
 
-    public decimal Subtotal => _itens.Sum(item => item.CalcularValor());
+    public decimal Subtotal
+    {
+        get
+        {
+            decimal total = 0;
+            foreach (Servico item in _itens)
+            {
+                total += item.CalcularValor();
+            }
+            return total;
+        }
+    }
     public decimal ValorDesconto => Validacao.Moeda(Subtotal * DescontoPercentual / 100m);
     public decimal CalcularValorTotal() => Subtotal - ValorDesconto;
+
+    private bool TodosOsItensConcluidos()
+    {
+        if (_itens.Count == 0) return false;
+        foreach (Servico item in _itens)
+        {
+            if (!item.Concluido) return false;
+        }
+        return true;
+    }
 
     public void FinalizarOS()
     {
         ExigirAtendimento();
-        if (_itens.Count == 0 || _itens.Any(item => !item.Concluido))
+        if (!TodosOsItensConcluidos())
             throw new DominioException("Inclua pelo menos um serviço e conclua todos os itens antes de finalizar.");
         Conclusao = DateTime.Now;
         Status = StatusOS.Concluida;
@@ -89,7 +127,7 @@ public sealed class OrdemDeServico
     public string GerarRecibo()
     {
         if (Status != StatusOS.Concluida) throw new DominioException("Finalize a OS antes de emitir o recibo.");
-        var texto = new StringBuilder();
+        StringBuilder texto = new StringBuilder();
         texto.AppendLine($"RECIBO · OS {Numero}");
         texto.AppendLine($"Abertura: {Abertura:g}    Conclusão: {Conclusao:g}");
         texto.AppendLine($"Cliente: {Computador.Proprietario}");
@@ -97,7 +135,7 @@ public sealed class OrdemDeServico
         texto.AppendLine($"Técnico: {Tecnico.Nome} · {Tecnico.Matricula}");
         texto.AppendLine($"Defeito relatado: {DefeitoRelatado}");
         texto.AppendLine();
-        foreach (var item in _itens) texto.AppendLine($"{item.Id}. {item.Descricao} — {item.CalcularValor():C}");
+        foreach (Servico item in _itens) texto.AppendLine($"{item.Id}. {item.Descricao} — {item.CalcularValor():C}");
         texto.AppendLine($"Subtotal: {Subtotal:C}");
         texto.AppendLine($"Desconto ({DescontoPercentual:0.##}%): {ValorDesconto:C}");
         texto.Append($"Total: {CalcularValorTotal():C}");

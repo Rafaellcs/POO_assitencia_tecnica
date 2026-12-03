@@ -14,5 +14,10 @@ public sealed class DiagnosticoAvancado : Servico
         OrcamentoAprovado = aprovado;
     }
 
-    public override decimal CalcularValor() => Validacao.Moeda(Horas * TaxaHora * (OrcamentoAprovado ? 0.5m : 1m));
+    public override decimal CalcularValor()
+    {
+        decimal valor = Horas * TaxaHora;
+        if (OrcamentoAprovado) valor *= 0.5m;
+        return Validacao.Moeda(valor);
+    }
 }

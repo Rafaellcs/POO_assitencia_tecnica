@@ -16,15 +16,26 @@ public sealed class ReparoHardware : Servico
         Componente = Validacao.Texto(componente, "o componente");
         CustoPeca = Validacao.NaoNegativo(custoPeca, "Custo da peça");
         GarantiaPercentual = Validacao.Percentual(garantia);
-        Fator = nivel switch
+        switch (nivel)
         {
-            NivelComplexidadeSolda.Baixa => 1m,
-            NivelComplexidadeSolda.Media => 1.5m,
-            NivelComplexidadeSolda.Alta => 2m,
-            _ => throw new DominioException("Nível de solda desconhecido.")
-        };
+            case NivelComplexidadeSolda.Baixa:
+                Fator = 1m;
+                break;
+            case NivelComplexidadeSolda.Media:
+                Fator = 1.5m;
+                break;
+            case NivelComplexidadeSolda.Alta:
+                Fator = 2m;
+                break;
+            default:
+                throw new DominioException("Nível de solda desconhecido.");
+        }
     }
 
-    public override decimal CalcularValor() =>
-        Validacao.Moeda(MaoDeObra * Fator + CustoPeca + CustoPeca * GarantiaPercentual / 100m);
+    public override decimal CalcularValor()
+    {
+        decimal maoDeObraAjustada = MaoDeObra * Fator;
+        decimal garantia = CustoPeca * GarantiaPercentual / 100m;
+        return Validacao.Moeda(maoDeObraAjustada + CustoPeca + garantia);
+    }
 }

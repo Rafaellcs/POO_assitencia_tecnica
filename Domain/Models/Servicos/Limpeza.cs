@@ -10,13 +10,20 @@ public sealed class Limpeza : Servico
     internal Limpeza(int id, decimal maoDeObra, TipoPastaTermica pasta) : base(id, "Limpeza", maoDeObra)
     {
         Pasta = pasta;
-        CustoPasta = pasta switch
+        switch (pasta)
         {
-            TipoPastaTermica.Comum => 10m,
-            TipoPastaTermica.Prata => 25m,
-            TipoPastaTermica.Ceramica => 35m,
-            _ => throw new DominioException("Tipo de pasta desconhecido.")
-        };
+            case TipoPastaTermica.Comum:
+                CustoPasta = 10m;
+                break;
+            case TipoPastaTermica.Prata:
+                CustoPasta = 25m;
+                break;
+            case TipoPastaTermica.Ceramica:
+                CustoPasta = 35m;
+                break;
+            default:
+                throw new DominioException("Tipo de pasta desconhecido.");
+        }
     }
 
     public override decimal CalcularValor() => Validacao.Moeda(MaoDeObra + CustoPasta);

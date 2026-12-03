@@ -5,7 +5,7 @@ namespace AssistenciaTecnica.Domain.Models;
 
 public sealed class Cliente
 {
-    private readonly List<Computador> _equipamentos = [];
+    private readonly List<Computador> _equipamentos = new List<Computador>();
     public int Id { get; }
     public string Nome { get; }
     public string Cpf { get; }
@@ -24,8 +24,17 @@ public sealed class Cliente
     public static string NormalizarCpf(string cpf)
     {
         string digitos = Validacao.Texto(cpf, "o CPF").Replace(".", "").Replace("-", "");
-        if (digitos.Length != 11 || !digitos.All(char.IsAsciiDigit) || digitos.All(c => c == digitos[0]))
+        if (digitos.Length != 11)
             throw new DominioException("CPF inválido.");
+        bool todosIguais = true;
+        foreach (char digito in digitos)
+        {
+            if (!char.IsAsciiDigit(digito)) throw new DominioException("CPF inválido.");
+            if (digito != digitos[0]) todosIguais = false;
+        }
+        if (todosIguais) throw new DominioException("CPF inválido.");
+
+        // Os nove primeiros dígitos determinam o décimo; os dez primeiros determinam o último.
         for (int tamanho = 9; tamanho <= 10; tamanho++)
         {
             int soma = 0;
@@ -49,9 +58,12 @@ public sealed class Cliente
 
     internal Computador AdicionarComputador(string marca, string modelo, string serie, string tipo)
     {
-        var computador = new Computador(this, marca, modelo, serie, tipo);
-        if (_equipamentos.Any(c => string.Equals(c.NumeroSerie, computador.NumeroSerie, StringComparison.OrdinalIgnoreCase)))
-            throw new DominioException("Este número de série já pertence ao cliente.");
+        Computador computador = new Computador(this, marca, modelo, serie, tipo);
+        foreach (Computador existente in _equipamentos)
+        {
+            if (string.Equals(existente.NumeroSerie, computador.NumeroSerie, StringComparison.OrdinalIgnoreCase))
+                throw new DominioException("Este número de série já pertence ao cliente.");
+        }
         _equipamentos.Add(computador);
         return computador;
     }
