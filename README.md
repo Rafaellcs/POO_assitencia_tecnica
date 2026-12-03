@@ -43,7 +43,7 @@ A primeira janela é **Ordens de serviço**. A lista começa vazia. O sistema j�
 | Reparo de hardware | Mão de obra, componente, custo da peça, garantia em % e nível de solda | Mão de obra × fator da solda + peça + garantia sobre o custo da peça. Os fatores são 1 para baixa, 1,5 para média e 2 para alta. |
 | Diagnóstico avançado | Horas de bancada, taxa por hora e aprovação do orçamento | Horas × taxa por hora. Com o orçamento aprovado, o diagnóstico custa metade desse valor. |
 
-**Exemplo para a apresentação.** Lance uma limpeza com R$ 80,00 de mão de obra e pasta prata. O item custa R$ 105,00. Adicione um diagnóstico de 2 horas a R$ 80,00/h e marque **Orçamento aprovado**. Esse item custa R$ 80,00. O subtotal é R$ 185,00. Com desconto de 10%, o recibo deve mostrar **R$ 166,50**.
+**Exemplo .** Lance uma limpeza com R$ 80,00 de mão de obra e pasta prata. O item custa R$ 105,00. Adicione um diagnóstico de 2 horas a R$ 80,00/h e marque **Orçamento aprovado**. Esse item custa R$ 80,00. O subtotal é R$ 185,00. Com desconto de 10%, o recibo deve mostrar **R$ 166,50**.
 
 ## Testes
 
