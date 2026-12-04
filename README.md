@@ -75,8 +75,7 @@ A classe abstrata `Servico` exige `CalcularValor()`. As quatro subclasses implem
 
 | Responsável no quadro | Cards |
 | --- | --- |
-| Rafael Lucas Mota Oliveira | #1 Setup, #2 Serviço, #3 Serviços de bancada, #4 Ordem de serviço e #5 Integração e interface. |
-| Jean Lucas Pereira de Assis | #6 Cliente e computador e #7 Slides, parte 1. |
-| Kayky Miranda Gusmao Guimarães | #8 Técnico e formatação e #9 Slides, parte 2. |
+| Rafael Lucas Mota Oliveira | #1 Setup, #2 Serviço, #3 Serviços de bancada, #4 Ordem de serviço e #5 Integração e interface #6 Cliente, #8 Técnico e formatação e #9 Slides, parte 2.|
+| Jean Lucas Pereira de Assis | #7 Slides, parte 1. |
 
 A apresentação reúne o contexto da oficina, a modelagem, os quatro pilares de POO e o roteiro de demonstração. [Baixar os slides](docs/Apresentacao.pptx)
