@@ -23,7 +23,7 @@ dotnet build AssistenciaTecnica.csproj -c Release --no-restore
 dotnet run --project AssistenciaTecnica.csproj -c Release --no-build
 ```
 
-A primeira janela é **Ordens de serviço**. A lista começa vazia. O sistema já oferece dois técnicos para a demonstração, Ana (software) e Bruno (hardware).
+A primeira janela é **Ordens de serviço**. A lista começa vazia. O sistema já oferece dois técnicos para a demonstração, Kaio Jorge (software) e Lyanco (hardware).
 
 ## Usar o sistema
 

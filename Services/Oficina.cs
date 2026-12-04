@@ -10,7 +10,7 @@ public sealed class Oficina
     public IReadOnlyList<Cliente> Clientes => _clientes.AsReadOnly();
     public IReadOnlyList<OrdemDeServico> Ordens => _ordens.AsReadOnly();
     public IReadOnlyList<Tecnico> Tecnicos { get; } = Array.AsReadOnly<Tecnico>([
-        new("T01", "Ana", "Software"), new("T02", "Bruno", "Hardware")
+        new("T01", "Kaio Jorge", "Software"), new("T02", "Lyanco", "Hardware")
     ]);
 
     public Cliente? BuscarCliente(string cpf)
